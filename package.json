@@ -1,0 +1,10 @@
+{
+  "name": "kernelscope-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "bash scripts/browser.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

@@ -1,0 +1,11 @@
+/build/
+/results/
+.DS_Store
+/node_modules/
+/playwright-report/
+/test-results/
+/cmake-build-*/
+*.dSYM/
+*.log
+.env
+.env.*

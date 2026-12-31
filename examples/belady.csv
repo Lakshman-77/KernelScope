@@ -1,0 +1,13 @@
+<address>,<instruction / data>,<read / write>
+4096,D,R
+8192,D,R
+12288,D,R
+16384,D,R
+4096,D,R
+8192,D,R
+20480,D,R
+4096,D,R
+8192,D,R
+12288,D,R
+16384,D,R
+20480,D,R

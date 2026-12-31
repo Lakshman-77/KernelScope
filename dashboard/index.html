@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KernelScope · Simulation lab</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="lab.css" />
+    <script defer src="app.js"></script>
+    <script defer src="lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="33" height="34" viewBox="0 0 32 34" fill="#5349ef">
+          <path d="M16 1 31 9 16 17 1 9Z" />
+          <path d="m1 13 15 8 15-8v5l-15 8-15-8Z" opacity=".8" />
+          <path d="m1 21 15 8 15-8v5l-15 8-15-8Z" opacity=".55" /></svg
+        >KernelScope</strong
+      >
+      <nav>
+        <button id="sim" class="active" data-icon="activity">Simulator</button
+        ><button id="compare" data-icon="columns">Compare runs</button>
+        <button id="experiments" data-icon="chart">Experiments</button>
+      </nav>
+      <span id="status">Connecting</span
+      ><button data-icon="download" class="border" id="export">Export A/B</button>
+    </header>
+    <div id="layout">
+      <aside>
+        <div class="line">
+          <h2 data-icon="settings" role="button" tabindex="0" aria-expanded="false">Configuration</h2>
+          <button
+            id="reset"
+            data-icon="reset"
+            title="Restore defaults"
+            aria-label="Restore defaults"
+          ></button>
+        </div>
+        <div id="tabs"><button id="a">Run A</button><button id="b">Run B</button></div>
+        <form id="controls"></form>
+        <div class="actions">
+          <button id="run" class="primary" data-icon="play" form="controls">Run simulation</button>
+          <button id="copy" data-icon="copy" class="border">Copy to B</button>
+        </div>
+        <p role="alert" id="error"></p>
+      </aside>
+      <main>
+        <section id="lab" hidden>
+          <div class="line">
+            <h1>Parameter sweeps</h1>
+            <button class="border" id="saveSweep" data-icon="download" disabled>Sweep CSV</button>
+          </div>
+          <p class="hint" id="basis"></p>
+          <article class="setup">
+            <form id="matrix">
+              <div class="axisRow">
+                <label>Vary<select id="x"></select></label
+                ><label>Values, separated by commas<input id="xs" required /></label>
+              </div>
+              <div class="axisRow">
+                <label>Group by<select id="y"></select></label
+                ><label>Series values<input id="ys" /></label>
+              </div>
+              <div class="line">
+                <span id="count"></span
+                ><button class="primary" id="go" data-icon="play">Run sweep</button>
+              </div>
+            </form>
+            <p id="labError" role="alert"></p>
+          </article>
+          <div id="plots" hidden>
+            <article>
+              <div class="line">
+                <h2 data-icon="chart">Performance</h2>
+                <select id="metric" aria-label="Chart metric"></select>
+              </div>
+              <p class="hint" id="context"></p>
+              <div id="keys"></div>
+              <div id="plot" class="scroll"></div>
+              <div id="axisLabel"></div>
+              <p id="finding"></p>
+            </article>
+            <div id="analysis"></div>
+            <article>
+              <div class="line">
+                <h2 data-icon="list">All configurations</h2>
+                <span>Choose a row to inspect it</span>
+              </div>
+              <div class="scroll"><table id="matrixResults"></table></div>
+            </article>
+          </div>
+        </section>
+        <section id="single">
+          <div class="line intro">
+            <div>
+              <h1>Simulation overview</h1>
+              <div id="summary"></div>
+            </div>
+            <span id="runLabel"></span>
+          </div>
+          <div id="metrics"></div>
+          <article class="timeline">
+            <div class="line">
+              <h2 data-icon="chart">Execution timeline</h2>
+              <div id="zoom">
+                <button id="out" aria-label="Zoom out">−</button><button id="fit">Fit</button
+                ><button id="in" aria-label="Zoom in">+</button>
+              </div>
+            </div>
+            <div class="line key">
+              <div id="legend"></div>
+              <button id="fault" data-icon="next">Next fault</button>
+            </div>
+            <div id="graph"></div>
+            <div class="transport">
+              <button id="restart" data-icon="reset" title="Restart" aria-label="Restart"></button>
+              <button
+                id="prev"
+                data-icon="prev"
+                title="Previous tick"
+                aria-label="Previous tick"
+              ></button>
+              <button class="primary" id="play" aria-label="Play"></button>
+              <button id="next" data-icon="next" title="Next tick" aria-label="Next tick"></button>
+              <span id="time"></span
+              ><input type="range" min="0" id="seek" aria-label="Simulation tick" />
+              <select id="speed" aria-label="Playback speed">
+                <option>0.5×</option>
+                <option selected>1×</option>
+                <option>2×</option>
+                <option>4×</option>
+                <option>16×</option>
+                <option>64×</option>
+              </select>
+            </div>
+          </article>
+          <div class="below">
+            <article>
+              <div class="line">
+                <h2 data-icon="memory">Physical memory</h2>
+                <span id="occupied"></span>
+              </div>
+              <div id="frames" class="tiles"></div>
+              <div class="line divider">
+                <h2 data-icon="bolt">Translation cache</h2>
+                <span id="tlbCount"></span>
+              </div>
+              <div class="tiles" id="tlb"></div>
+              <div id="queues"></div>
+            </article>
+            <article>
+              <div class="line">
+                <h2 data-icon="list">Event log</h2>
+                <select id="filter" aria-label="Event filter">
+                  <option>All events</option>
+                  <option>Memory</option>
+                  <option>Scheduling</option>
+                  <option>Faults</option>
+                </select>
+              </div>
+              <div id="events"></div>
+            </article>
+          </div>
+          <article>
+            <div class="line">
+              <h2 data-icon="cpu">Processes</h2>
+              <span>State at playhead · totals for full run</span>
+            </div>
+            <div class="scroll"><table id="process"></table></div>
+          </article>
+          <div id="diagnosis"></div>
+        </section>
+        <section hidden id="dual">
+          <h1>Compare runs</h1>
+          <p id="fair"></p>
+          <div id="pair"></div>
+          <article>
+            <div class="line">
+              <h2 data-icon="chart">Performance</h2>
+              <span>Difference = B − A</span>
+            </div>
+            <div class="scroll"><table id="results"></table></div>
+          </article>
+          <article>
+            <h2 data-icon="settings" role="button" tabindex="0" aria-expanded="false">
+              Configuration differences
+            </h2>
+            <div class="scroll"><table id="diff"></table></div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <div id="tip" hidden></div>
+    <dialog id="editor">
+      <form id="builder">
+        <div class="line">
+          <h2 data-icon="cpu">Custom workload</h2>
+          <button type="button" id="cancel" aria-label="Cancel">✕</button>
+        </div>
+        <p class="hint">
+          Enter CPU and I/O bursts in alternating order. For example, <b>8 3 5</b> runs for 8 ticks,
+          waits for 3, then runs for 5.
+        </p>
+        <div class="job"><b>PID</b><b>Arrival</b><b>Bursts · CPU first and last</b></div>
+        <div id="rows"></div>
+        <div class="line">
+          <button type="button" class="border" id="addJob">+ Add process</button
+          ><span id="budget"></span>
+        </div>
+        <p id="jobError" role="alert"></p>
+        <div class="line footer">
+          <div>
+            <button type="button" id="importJobs">Import .txt</button
+            ><input hidden type="file" id="file" accept=".txt" /><button type="button" id="saveJobs">
+              Save .txt
+            </button>
+          </div>
+          <button class="primary" id="apply">Run workload</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

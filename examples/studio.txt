@@ -1,0 +1,6 @@
+# Five competing jobs with short I/O pauses
+0 14 5 8 -1
+0 10 3 10 -1
+2 9 4 6 -1
+4 12 -1
+6 7 3 8 -1
