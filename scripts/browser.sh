@@ -9,6 +9,10 @@ for attempt in {1..50}; do
     kill -0 "$server" || exit 1
     if curl -fs "http://127.0.0.1:$port/" >/dev/null; then
         kill -0 "$server" || exit 1
+        if [[ ${1:-} == pages ]]; then
+            node tests/pages.cjs "$port"
+            exit 0
+        fi
         node tests/dashboard.cjs "$port"
         node tests/lab.cjs "$port"
         exit 0

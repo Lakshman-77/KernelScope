@@ -2,7 +2,9 @@
 
 # Dashboard guide
 
-On macOS or Linux, run these commands from the project root with Make and a C++17 compiler.
+[Launch the live demo](https://lakshman-77.github.io/KernelScope/) to use the simulator without installation. The C++ simulation runs in a Web Worker using WebAssembly. All editor inputs, imported workload rows and results stay in the current browser tab unless you export them.
+
+To run the native version on macOS or Linux, use these commands from the project root with Make and a C++17 compiler.
 
 ```sh
 make dashboard

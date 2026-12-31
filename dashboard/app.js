@@ -144,7 +144,13 @@ function sync() {
         (k) => String(drafts[i][k]) !== String(r.cfg[k]) || drafts[i].jobs !== r.cfg.jobs,
       ),
   );
-  $("status").textContent = busy ? "Simulating…" : dirty ? "Unapplied changes" : "Engine ready";
+  $("status").textContent = busy
+    ? "Simulating…"
+    : dirty
+      ? "Unapplied changes"
+      : runs[0]
+        ? "Engine ready"
+        : "Engine unavailable";
   $("run").disabled = busy;
   $("copy").disabled = busy || !runs[0];
   $("export").disabled = busy || !runs.every(Boolean);
@@ -173,9 +179,7 @@ $("controls").addEventListener("invalid", () => (document.querySelector("details
 
 // All simulation decisions come from the C++ engine.
 async function load(cfg) {
-  const res = await fetch("/run?" + new URLSearchParams(cfg));
-  if (!res.ok) throw Error(await res.text());
-  const r = await res.json();
+  const r = await simulateConfig(cfg);
   r.cfg = { ...cfg };
   r.end = r.metrics.makespan;
   r.tracks = Array.from({ length: +cfg.cores + 1 }, () => []);

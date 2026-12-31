@@ -2,7 +2,10 @@ const { chromium } = require("playwright"),
   assert = require("node:assert/strict"),
   fs = require("node:fs");
 (async () => {
-  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome", headless: true });
+  const browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "chrome",
+    headless: true,
+  });
   try {
     const p = await browser.newPage({ viewport: { width: 1370, height: 970 } });
     p.setDefaultTimeout(15000);
@@ -11,7 +14,7 @@ const { chromium } = require("playwright"),
       errors.push(e.message);
       console.error(e);
     });
-    const url = "http://127.0.0.1:" + (process.argv[2] || 8842);
+    const url = process.env.SITE_URL || "http://127.0.0.1:" + (process.argv[2] || 8842);
     const photo = async (key) => {
       if (process.env.SHOTS)
         await p.screenshot({ path: process.env.SHOTS + key + ".png", fullPage: key !== "builder" });
@@ -64,12 +67,19 @@ const { chromium } = require("playwright"),
     assert.equal(await p.inputValue("[name=frames]"), "4");
     assert.equal(await p.inputValue("#seek"), "0");
     assert.equal(+(await p.getAttribute("#seek", "max")), expected);
-    const info = await (
-      await p.request.get(
-        url +
-          "/run?workload=custom&jobs=0.6.3.5_2.9&frames=4&cores=2&algorithm=rr&quantum=4&regions=4&locality=80&disk-ticks=2",
-      )
-    ).json();
+    const info = await p.evaluate(() =>
+      simulateConfig({
+        workload: "custom",
+        jobs: "0.6.3.5_2.9",
+        frames: 4,
+        cores: 2,
+        algorithm: "rr",
+        quantum: 4,
+        regions: 4,
+        locality: 80,
+        "disk-ticks": 2,
+      }),
+    );
     const m = info.metrics;
     assert.equal(m.makespan, expected);
     assert.equal(m.references, 20);
@@ -78,7 +88,10 @@ const { chromium } = require("playwright"),
       m.ready + m.disk + m.io + m.references + m.walk + m.switchTime,
       info.jobs.reduce((n, j) => n + j[2] - j[1], 0),
     );
-    assert.equal((await p.request.get(url + "/run?workload=custom&jobs=0.4.2")).status(), 400);
+    await assert.rejects(
+      p.evaluate(() => simulateConfig({ workload: "custom", jobs: "0.4.2" })),
+      /invalid workload/,
+    );
     await p.setViewportSize({ width: 390, height: 850 });
     await p.click("#experiments");
     await photo("lab-mobile");

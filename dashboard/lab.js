@@ -335,9 +335,7 @@ async function runSweep() {
   try {
     for (const cfg of next.configs) {
       $("count").textContent = next.rows.length + " / " + next.configs.length + " completed";
-      const res = await fetch("/run?" + new URLSearchParams({ ...cfg, compact: 1 }));
-      if (!res.ok) throw Error(await res.text());
-      const { metrics } = await res.json();
+      const { metrics } = await simulateConfig({ ...cfg, compact: 1 });
       if (stopSweep) return;
       next.rows.push({ cfg, metrics });
     }

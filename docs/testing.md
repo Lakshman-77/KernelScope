@@ -46,3 +46,17 @@ For Playwright-managed Chromium, run `npx playwright install chromium` and then 
 ## Continuous integration
 
 The [Actions workflow](../.github/workflows/ci.yml) runs on pushes, pull requests and manual dispatch. The native job checks Make and CMake on Linux and macOS. Independent Linux jobs run Clang sanitizers and headless browser tests. The workflow has read-only repository access and no publish step.
+
+## WebAssembly and deployment
+
+Use the [Emscripten SDK](https://github.com/emscripten-core/emsdk) to install and activate version 4.0.23, then source its `emsdk_env.sh` in your shell. From the project root, `make pages` builds the static site in `build/site/`. Serve that directory over HTTP to preview it. Opening the HTML directly from the filesystem can prevent workers and WebAssembly from loading.
+
+With the browser test dependencies above installed, run
+
+```sh
+make pages-test
+```
+
+The [Pages tests](../tests/pages.cjs) serve the site under `/KernelScope/`, compare eight reference cases against the native executable and run both browser suites. Coverage includes all six bundled workloads, imported custom rows, seeded random eviction, disabled TLBs, compact results and complete traces.
+
+The [Pages workflow](../.github/workflows/pages.yml) builds and tests changes on pull requests and pushes to main. Only a successful main build following a push or manual dispatch can deploy. GitHub Pages serves the static output. The native server and CLI remain available independently.

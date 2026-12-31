@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="42" viewBox="0 0 164 42" role="img" aria-label="Live demo">
+  <rect x=".5" y=".5" width="163" height="41" rx="9" fill="#5146de" stroke="#827aff"/>
+  <path fill="white" d="M17 13v16l13-8z"/>
+  <text x="41" y="26.5" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="white">Live Demo</text>
+  <path d="M133 26l10-10m-9 0h9v9" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

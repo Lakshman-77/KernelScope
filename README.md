@@ -1,6 +1,10 @@
 # KernelScope
 
+[![Launch the KernelScope live demo](docs/images/live-demo.svg)](https://lakshman-77.github.io/KernelScope/)
+
 **An interactive C++17 simulator for CPU scheduling and virtual memory.** Run a workload, step through a page fault, then change one setting and replay the result. The scheduler and memory manager share a clock, so a blocked process can change which process runs next and which pages stay resident.
+
+The [live simulator](https://lakshman-77.github.io/KernelScope/) runs the C++ engine in your browser through WebAssembly. No installation or login is needed. Custom workloads stay in your browser.
 
 [Dashboard guide](docs/dashboard.md) · [Architecture](docs/architecture.md) · [Experiments](experiments/README.md) · [CLI and library](docs/cli.md) · [CI workflow](.github/workflows/ci.yml)
 
@@ -47,6 +51,8 @@ Yes. On the [five-process workload](examples/studio.txt), Round Robin with eight
 flowchart TD
     CLI["CLI · workload files"] --> Engine
     UI["Browser · workload editor and sweeps"] --> HTTP["Loopback HTTP server"]
+    UI -->|GitHub Pages| WASM["Web Worker and WebAssembly"]
+    WASM --> Engine
     HTTP --> Engine["C++17 simulation engine"]
     Engine --> CPU["Ready queues and simulated cores"]
     CPU -->|Private address| VM["Tagged TLB and shared frames"]
@@ -76,9 +82,10 @@ The model uses one reference per useful CPU tick, a shared tagged TLB and a sing
 | `make test` | Scheduling, translation, replacement, process isolation, event order and tick accounting |
 | `make reproduce` | Five recorded experiments covering 171 configurations. Fresh CSV files go to `results/` |
 | `make verify` | Native tests and all bundled experiment comparisons |
+| `make pages-test` | WebAssembly build, native parity and both browser suites under the Pages subpath |
 | `make browser-test` | Workload imports, playback, comparisons, sweep exports, replay and mobile layout |
 
-The browser tests require Node.js 20 or newer, npm, curl and Chrome. Run `npm ci --ignore-scripts` first. To use Playwright's browser instead, run `npx playwright install chromium` and `BROWSER_CHANNEL=chromium make browser-test`.
+The Pages build uses Emscripten 4.0.23. See [WebAssembly and deployment](docs/testing.md#webassembly-and-deployment). The browser tests require Node.js 20 or newer, npm, curl and Chrome. Run `npm ci --ignore-scripts` first. To use Playwright's browser instead, run `npx playwright install chromium` and `BROWSER_CHANNEL=chromium make browser-test`.
 
 [GitHub Actions](.github/workflows/ci.yml) runs Make and CMake builds on Linux and macOS, plus Linux sanitizer and browser jobs. See [building and testing](docs/testing.md) for local equivalents.
 

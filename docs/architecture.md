@@ -6,6 +6,10 @@ The CLI and dashboard both call [the integrated C++ API](../include/kernelscope/
 
 ## From configuration to replay
 
+The two dashboard builds call the same [C++ request handler](../src/dashboard_run.cpp). A local session uses [HTTP](../dashboard/engine.js). On [GitHub Pages](https://lakshman-77.github.io/KernelScope/), [the browser adapter](../web/engine.js) posts each configuration to a [Web Worker](../web/worker.js). The worker initializes one Emscripten module and calls [the C++ binding](../web/bindings.cpp). The bundled examples live in the module’s virtual filesystem. No remote simulation API is involved.
+
+The sequence below shows the native path. The hosted version replaces the server participant with the worker.
+
 ```mermaid
 sequenceDiagram
     participant U as Browser

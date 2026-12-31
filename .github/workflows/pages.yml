@@ -1,0 +1,65 @@
+name: WebAssembly and Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/checkout@v4
+        with:
+          repository: emscripten-core/emsdk
+          ref: edd18ad591c79d6dd4ab74a718caca49d21d8fa2
+          path: build/emsdk
+          persist-credentials: false
+      - name: Install Emscripten
+        working-directory: build/emsdk
+        run: |
+          ./emsdk install 4.0.23
+          ./emsdk activate 4.0.23
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Build and test the Pages artifact against native C++
+        env:
+          BROWSER_CHANNEL: chromium
+        run: |
+          source build/emsdk/emsdk_env.sh
+          make -j2 pages-test
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: build/site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish tested dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4

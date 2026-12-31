@@ -7,7 +7,7 @@ const { chromium } = require("playwright"),
     p.setDefaultTimeout(15000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
-    await p.goto("http://127.0.0.1:" + (process.argv[2] || 8842));
+    await p.goto(process.env.SITE_URL || "http://127.0.0.1:" + (process.argv[2] || 8842));
     await p.waitForSelector(".bar");
 
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + "simulator.png" });
@@ -36,9 +36,7 @@ const { chromium } = require("playwright"),
         await p.selectOption("[name=" + k + "]", v);
       for (const [k, v] of Object.entries({ frames: f, tlb: 8, cores: 1, quantum: 2, "disk-ticks": 3 }))
         if (await p.isEnabled("[name=" + k + "]")) await p.fill("[name=" + k + "]", String(v));
-      const response = p.waitForResponse((r) => r.url().includes("/run?"));
       await p.click("#run");
-      await response;
       await p.waitForFunction(() => !document.querySelector("#run").disabled);
     }
     console.log(await text("#results"));
