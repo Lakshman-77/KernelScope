@@ -89,6 +89,3 @@ The Pages build uses Emscripten 4.0.23. See [WebAssembly and deployment](docs/te
 
 [GitHub Actions](.github/workflows/ci.yml) runs Make and CMake builds on Linux and macOS, plus Linux sanitizer and browser jobs. See [building and testing](docs/testing.md) for local equivalents.
 
-## Origins
-
-KernelScope builds on OS3 and OS4 coursework by **CS24BT014 and CS24BT029**. The CPU scheduling algorithms, workload format, trace reader, page tables, TLB bookkeeping and replacement policies originated in those labs. KernelScope adds the integrated clock, blocking and wakeups, experiment runner, interactive dashboard and regression tests.
